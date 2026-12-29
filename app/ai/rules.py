@@ -1,7 +1,10 @@
 from app.ai.schemas import Issue
 
-# Steps where the reply goes to the customer, because they have to check or send something first.
-CUSTOMER_STEPS = {"valve-check", "ask-details"}
+# Steps where the reply goes to the customer, because they have to try or send something first.
+CUSTOMER_STEPS = {"troubleshoot", "ask-details"}
+
+# Problems the customer can often fix with the steps in setup-and-troubleshooting.
+TROUBLESHOOTABLE = {"wont-pair", "wont-charge", "poor-signal", "app-problem"}
 
 
 def resolve_issue(issue: Issue) -> str:
@@ -13,25 +16,11 @@ def resolve_issue(issue: Issue) -> str:
 
 
 def next_step(issue: Issue) -> str:
-    if issue.product == "paddle-board":
-        if issue.problem == "missing-accessory":
-            return "ship-part"
-        if issue.problem == "slow-leak":
-            if not issue.valve_checked:
-                return "valve-check"
-            if issue.days_since_delivery is None:
-                return "ask-details"
-            return "new-board" if issue.days_since_delivery <= 30 else "patch-kit"
-    if issue.product == "shelving":
-        if issue.problem == "missing-hardware":
-            return "ship-hardware-kit"
-        if issue.problem == "wrong-finish":
-            return "exchange"
-        if issue.problem == "damaged-frame":
-            return "full-replacement"
-        if issue.problem == "damaged-panels":
-            if not issue.part_numbers:
-                return "ask-details"
-            return "ship-panels" if len(issue.part_numbers) <= 2 else "full-replacement"
-    # Seam splits and anything unexpected go to a person.
+    if issue.problem in TROUBLESHOOTABLE:
+        # Staff check warranty eligibility; no warranty length is decided here.
+        return "warranty-claim" if issue.troubleshooting_done else "troubleshoot"
+    if issue.problem == "physical-damage":
+        return "warranty-claim"
+    if issue.problem == "missing-item":
+        return "ship-item"
     return "escalate"

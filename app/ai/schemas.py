@@ -2,7 +2,11 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-Section = Literal["paddle-boards", "shelving", "returns-and-warranty", "shipping", "other"]
+# Must match the knowledge_base/*.md file names (plus "other").
+Section = Literal[
+    "products", "setup-and-troubleshooting", "app-and-subscription",
+    "returns-and-warranty", "shipping", "other",
+]
 
 
 class Classification(BaseModel):
@@ -16,16 +20,19 @@ class Classification(BaseModel):
 
 
 class Issue(BaseModel):
-    product: Literal["paddle-board", "shelving"]
+    product: Literal["headband", "app"]
+    model: str | None = Field(
+        default=None, description="Muse model, e.g. Muse S Athena, Muse 2, Muse S (Gen 2)"
+    )
     problem: Literal[
-        "missing-accessory", "slow-leak", "seam-split",
-        "missing-hardware", "damaged-panels", "damaged-frame", "wrong-finish",
+        "wont-pair", "wont-charge", "poor-signal", "app-problem",
+        "physical-damage", "missing-item",
     ]
     order_number: str | None = None
     days_since_delivery: int | None = None
-    valve_checked: bool = Field(default=False, description="True when the valve check was done")
-    part_numbers: list[str] = Field(
-        default_factory=list, description="Part numbers of damaged panels, e.g. HP-S3-04"
+    troubleshooting_done: bool = Field(
+        default=False,
+        description="True when the customer already tried the troubleshooting steps for this problem",
     )
 
 
@@ -35,10 +42,10 @@ class AgentReply(BaseModel):
     reasoning: str = Field(description="Which knowledge base entries you used, and why")
     enough_information: bool = Field(description="True when the knowledge base answers the question")
     promises_an_action: bool = Field(
-        description="True when the reply promises a refund, shipment, replacement, date, or call"
+        description="True when the reply promises a refund, return label, replacement, shipment, date, or call"
     )
     issue: Issue | None = Field(
-        default=None, description="Fill in when the customer reports a problem with a product"
+        default=None, description="Fill in when the customer reports a problem with a headband or the app"
     )
 
 

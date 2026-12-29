@@ -2,9 +2,11 @@
 
 An email agent that answers customer support emails in a Gmail inbox. It reads each new email, picks the relevant part of a knowledge base, and writes a reply grounded only in that knowledge base. When a human should handle the email, it sends a short acknowledgement instead and labels the thread for a colleague.
 
-It ships with an example store, **Harbor & Pine** (paddle boards and shelving). Replace its knowledge base and prompt with your own; see [Adapting it to your store](#adapting-it-to-your-store).
+This repository is set up as a **demo for Muse brain-sensing headbands**. It answers questions about the headbands, setup and troubleshooting, the Muse app and Premium subscription, shipping, returns, and warranty. To use it for your own product, replace the knowledge base and prompt; see [Adapting it to your store](#adapting-it-to-your-store).
 
-> **Use a dedicated support mailbox.** The agent replies to every email in the inbox that doesn't have the `ai-processed` label yet, including old ones the first time it runs.
+> **Unofficial demo.** This project is not affiliated with, endorsed by, or connected to Interaxon Inc. Muse is a trademark of Interaxon Inc. The knowledge base is a summary of Muse's public help pages as of December 2026 (each file lists its sources) and may be out of date or incomplete. Do not use it to answer real Muse customers. Replies are signed "Muse support (demo)".
+
+> **Use a dedicated support mailbox, and set `ALLOWED_SENDERS` for demos.** Without an allowlist, the agent replies to every email in the inbox that doesn't have the `ai-processed` label yet, including old ones the first time it runs.
 
 ## How it works
 
@@ -71,6 +73,10 @@ The agent uses the `gmail.modify` scope to read mail, send replies, and add labe
 
 Set `OPENAI_API_KEY` in `.env`. `CLASSIFIER_MODEL` and `AGENT_MODEL` take Pydantic AI model names such as `openai:<model>`. The classifier can be a smaller, cheaper model.
 
+### 5. Sender allowlist (recommended for demos)
+
+Set `ALLOWED_SENDERS` to a comma-separated list of addresses and `@domains`, e.g. `ALLOWED_SENDERS=you@example.com,@yourteam.example.com`. Mail from anyone else is skipped (it gets the `ai-processed` label and an `events` row with reason `sender not on allowlist`, and no reply). Leave it empty to answer everyone.
+
 All settings are described in [.env.example](.env.example).
 
 ## Running
@@ -123,8 +129,8 @@ Run it after changing prompts, models, the knowledge base, or the rules.
 
 | What | Where |
 |---|---|
-| Your facts, policies, tone, and escalation rules | [knowledge_base/](knowledge_base/). One Markdown file per section, `## ` per entry. Keep `brand-and-tone.md` and `escalation-rules.md`; the agent reads both on every email. Re-run the seed script after editing. |
-| Section names | The `Section` type in [app/ai/schemas.py](app/ai/schemas.py) (also copied in [app/ai/classifier.py](app/ai/classifier.py)) must list your knowledge-base file names, plus `other`. |
+| Your facts, policies, tone, and escalation rules | [knowledge_base/](knowledge_base/). One Markdown file per section, `## ` per entry. Keep `brand-and-tone.md` and `escalation-rules.md`; the agent reads both on every email. Re-run the seed script after editing; it also removes entries and sections that are no longer in the files. Text above the first `## ` (the title and the `Sources:` line) is not loaded. |
+| Section names | The `Section` type in [app/ai/schemas.py](app/ai/schemas.py) must list your knowledge-base file names, plus `other`. |
 | Company name | `COMPANY_NAME` and `COMPANY_DESCRIPTION` in `.env`, plus the sign-off in `knowledge_base/brand-and-tone.md`. |
 | Agent instructions | `INSTRUCTIONS` in [app/ai/agent.py](app/ai/agent.py). |
 | Product problems and what happens next | `Issue` in [app/ai/schemas.py](app/ai/schemas.py) and the decision tree in [app/ai/rules.py](app/ai/rules.py). Steps in `CUSTOMER_STEPS` get a reply; any other step escalates with a proposed action for your team. |
@@ -140,7 +146,8 @@ Run it after changing prompts, models, the knowledge base, or the rules.
 - **A reply is always sent:** the drafted answer, or the classifier's acknowledgement on escalation. Then the outbound message and the ticket status (`answered` / `escalated`) are recorded.
 - **The agent reads the knowledge base through tools** (`list_sections`, `get_section`). An output validator makes it retry when the reply is empty or mentions AI or the knowledge base.
 - **Settings load at import time** ([app/config.py](app/config.py)), so importing almost any `app` module needs a valid `.env`.
-- **Keep section names in sync** across the `Section` type, the knowledge-base file names, and the eval cases. [app/ai/classifier.py](app/ai/classifier.py) currently has its own copy of the schema classes instead of importing them from [app/ai/schemas.py](app/ai/schemas.py); change both, or consolidate them.
+- **Keep section names in sync** across the `Section` type in [app/ai/schemas.py](app/ai/schemas.py), the knowledge-base file names, and the eval cases.
+- **Guards run before any AI call,** including the `ALLOWED_SENDERS` allowlist (`sender_allowed` in [app/guards.py](app/guards.py)).
 - **Evals** score only `section` and `action`. Test emails mimic the output of `format_thread`. To try one case, filter `GOLDEN_EMAILS`, or call `app.ai.decide.decide("Subject: ...\n\nCustomer (a@b.com):\n...")` directly.
 - **Deployment files must stay account-neutral.** `deploy/k8s/` and `deploy/eksctl-cluster.yaml` use `__IMAGE__`, `__AWS_REGION__` and `__AWS_ACCOUNT_ID__` placeholders, which the Makefile fills in. Don't add a kustomize `namespace:` field: it would also be stamped onto the cluster-scoped `ClusterSecretStore`. Use `make manifests` to see the rendered output offline.
 - **Run exactly one poller per mailbox:** the deployment uses `replicas: 1` and `strategy: Recreate`.
