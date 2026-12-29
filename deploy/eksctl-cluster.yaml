@@ -1,0 +1,51 @@
+# EKS cluster for the email agent. Create it with `make cluster` (fills in the placeholders),
+# or replace __AWS_REGION__ and __AWS_ACCOUNT_ID__ by hand and run:
+#   eksctl create cluster -f deploy/eksctl-cluster.yaml
+#
+# What you get: a new VPC with public subnets in 2 AZs and no NAT gateway, 2 Graviton (arm64)
+# nodes, the Pod Identity agent, and an IAM role that lets External Secrets Operator read
+# the `email-agent/prod` secret and nothing else. The IAM identity that runs eksctl becomes
+# cluster admin.
+apiVersion: eksctl.io/v1alpha5
+kind: ClusterConfig
+
+metadata:
+  name: email-agent
+  region: __AWS_REGION__
+
+vpc:
+  nat:
+    gateway: Disable
+
+addons:
+  - name: vpc-cni
+  - name: coredns
+  - name: kube-proxy
+  - name: eks-pod-identity-agent
+
+iam:
+  podIdentityAssociations:
+    - namespace: external-secrets
+      serviceAccountName: external-secrets
+      roleName: email-agent-eso
+      permissionPolicy:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Action:
+              - secretsmanager:GetSecretValue
+              - secretsmanager:DescribeSecret
+            Resource: "arn:aws:secretsmanager:__AWS_REGION__:__AWS_ACCOUNT_ID__:secret:email-agent/prod-*"
+
+managedNodeGroups:
+  - name: default
+    # Graviton (arm64). If you build an amd64 image instead, use t3.small.
+    instanceType: t4g.small
+    amiFamily: AmazonLinux2023
+    desiredCapacity: 2
+    minSize: 1
+    maxSize: 2
+    volumeSize: 20
+    # Public subnets: nodes reach Gmail, OpenAI and Supabase without a NAT gateway.
+    # Security groups still block all inbound traffic from the internet.
+    privateNetworking: false

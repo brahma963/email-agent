@@ -1,0 +1,20 @@
+# Rendered by `make deploy`, which replaces the placeholders below:
+#   __IMAGE__       -> <account>.dkr.ecr.<region>.amazonaws.com/email-agent:<git sha>
+#   __AWS_REGION__  -> your AWS region
+# Without make:
+#   kubectl kustomize deploy/k8s | sed -e "s|__IMAGE__|$IMAGE|g" -e "s|__AWS_REGION__|$AWS_REGION|g" | kubectl apply -f -
+#
+# Namespaces are set in each manifest, not here: a kustomize `namespace:` field would
+# also be stamped onto the cluster-scoped ClusterSecretStore.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: email-agent
+
+resources:
+  - namespace.yaml
+  - secret-store.yaml
+  - external-secret.yaml
+  - deployment.yaml

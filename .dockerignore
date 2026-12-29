@@ -1,0 +1,17 @@
+.env
+credentials.json
+.venv
+.git
+.gitignore
+__pycache__
+*.py[oc]
+supabase/.temp
+evals
+CLAUDE.md
+docker-compose.yml
+deploy
+docs
+Makefile
+README.md
+LICENSE
+.env.example

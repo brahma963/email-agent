@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: poller
+  namespace: email-agent
+spec:
+  # Exactly one poller per mailbox. Recreate stops the old pod before starting the new one.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: email-agent
+      app.kubernetes.io/component: poller
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: email-agent
+        app.kubernetes.io/component: poller
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: poller
+          image: __IMAGE__
+          envFrom:
+            - secretRef:
+                name: email-agent-env
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
