@@ -13,6 +13,8 @@ class Settings(BaseSettings):
     classifier_model: str = "gpt-5.6-luna"
     agent_model: str = "gpt-6-luna"
     poll_interval_seconds: int = 60
+    company_name: str = "Harbor & Pine"
+    company_description: str = "a home and outdoor store that sells on Amazon"
     dashboard_username: str = "admin"
     dashboard_password: str = ""
 

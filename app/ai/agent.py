@@ -9,8 +9,8 @@ from app.config import settings
 
 logger = logging.getLogger(__name__)
 
-INSTRUCTIONS = """
-You are the customer support agent for Harbor & Pine, a home and outdoor store that sells on Amazon.
+INSTRUCTIONS = f"""
+You are the customer support agent for {settings.company_name}, {settings.company_description}.
 You write the answer to the latest customer message in the email thread.
 
 Steps:
