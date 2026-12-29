@@ -10,11 +10,15 @@ class Settings(BaseSettings):
     google_client_secret: str
     google_refresh_token: str
     database_url: str
-    classifier_model: str = "gpt-5.6-luna"
-    agent_model: str = "gpt-6-luna"
+    classifier_model: str = "openai:gpt-5.6-luna"
+    agent_model: str = "openai:gpt-6-luna"
     poll_interval_seconds: int = 60
-    company_name: str = "Harbor & Pine"
-    company_description: str = "a home and outdoor store that sells on Amazon"
+    company_name: str = "Muse"
+    company_description: str = (
+        "the maker of the Muse brain-sensing headbands and the Muse meditation and sleep app"
+    )
+    # Comma-separated addresses or @domains. When set, only these senders get an answer.
+    allowed_senders: str = ""
     dashboard_username: str = "admin"
     dashboard_password: str = ""
 

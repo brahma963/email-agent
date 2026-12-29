@@ -11,7 +11,9 @@ from evals.golden_emails import GOLDEN_EMAILS
 @dataclass
 class SectionMatches(Evaluator):
     def evaluate(self, ctx: EvaluatorContext) -> bool:
-        return ctx.output.section == ctx.expected_output["section"]
+        # None means the section is ambiguous for this case; only the action is scored.
+        expected = ctx.expected_output["section"]
+        return expected is None or ctx.output.section == expected
 
 
 @dataclass
@@ -38,5 +40,7 @@ dataset = Dataset(
 )
 
 if __name__ == "__main__":
-    report = dataset.evaluate_sync(run_pipeline, max_concurrency=4)
+    # One case at a time: decide() uses run_sync, and parallel runs share the model
+    # client across event loops ("bound to a different event loop" errors).
+    report = dataset.evaluate_sync(run_pipeline, max_concurrency=1)
     report.print(include_input=False, include_output=True, include_durations=False)

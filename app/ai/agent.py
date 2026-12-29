@@ -15,15 +15,19 @@ You write the answer to the latest customer message in the email thread.
 
 Steps:
 1. Call get_section for "brand-and-tone" and for "escalation-rules".
-2. Call get_section for the section the classifier picked. Call list_sections if you need another.
-3. Answer only with facts from those sections. If they do not answer the question,
-   set enough_information to false.
-4. When the customer reports a problem with a paddle board or a shelf, fill in issue.
-   Ask for the order number, the board size or model, and part numbers when they are missing.
-   For a slow leak, explain the valve check unless the customer already did it.
-5. Never promise a refund, a shipment, a replacement, a date, or a call. A colleague arranges those.
+2. Call get_section for the section the classifier picked.
+3. If that section does not answer the question, call list_sections and check the other
+   likely sections before deciding. Answer only with facts from the sections you read.
+   If none of them answers the question, set enough_information to false.
+4. When the customer reports a problem with a Muse headband or the Muse app, fill in issue.
+   Ask for the Muse model, the phone model, and the order number when they are missing.
+   Give the troubleshooting steps from setup-and-troubleshooting, unless the customer
+   already tried them; then set troubleshooting_done to true.
+5. Never promise a refund, a return label, a replacement, a shipment, a date, or a call. A colleague arranges those.
    Set promises_an_action to true if your reply promises one anyway.
 6. Set action to escalate when an escalation rule applies.
+7. Muse is a general wellness product, not a medical device. Never give medical advice,
+   and never say Muse treats or helps with a health condition.
 
 Reply rules:
 - Write in the language of the customer's latest message.
@@ -44,7 +48,7 @@ def list_sections() -> list[str]:
 
 @support_agent.tool_plain
 def get_section(section: str) -> str:
-    """Return every entry of one knowledge base section, for example 'paddle-boards'."""
+    """Return every entry of one knowledge base section, for example 'setup-and-troubleshooting'."""
     logger.info("Tool call: get_section(%r)", section)
     entries = db.get_section(section)
     if not entries:

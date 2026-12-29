@@ -62,7 +62,7 @@ Create **one** secret named exactly `email-agent/prod`, in the same region as th
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN` | yes |
 | `DATABASE_URL` | yes. Use the Supabase **session pooler** URL; the direct host is IPv6-only and the cluster is IPv4. |
 | `OPENAI_API_KEY` | yes |
-| `CLASSIFIER_MODEL`, `AGENT_MODEL`, `POLL_INTERVAL_SECONDS`, `COMPANY_NAME`, `COMPANY_DESCRIPTION`, `PYDANTIC_AI_NO_BANNER` | optional |
+| `CLASSIFIER_MODEL`, `AGENT_MODEL`, `POLL_INTERVAL_SECONDS`, `COMPANY_NAME`, `COMPANY_DESCRIPTION`, `ALLOWED_SENDERS` (strongly recommended for demos), `PYDANTIC_AI_NO_BANNER` | optional |
 
 Then: **Next** → secret name `email-agent/prod` → **Next** → leave rotation off → **Store**.
 
